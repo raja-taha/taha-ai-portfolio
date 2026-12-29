@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import { requireAdmin } from "@/lib/admin/auth";
 import { saveLocalFile, deleteLocalFile } from "@/lib/uploads";
 import { logActivity } from "@/lib/admin/activity";
@@ -39,9 +39,7 @@ export async function createResumeFromUpload(formData: FormData) {
     entityId: data.id,
     summary: `Uploaded resume “${title}”`,
   });
-
-  revalidatePath("/admin/resumes");
-  revalidatePath("/");
+  revalidateCms("/admin/resumes", "/");
 }
 
 export async function setActiveResume(formData: FormData) {
@@ -56,8 +54,7 @@ export async function setActiveResume(formData: FormData) {
     entityId: id,
     summary: "Set active resume",
   });
-  revalidatePath("/admin/resumes");
-  revalidatePath("/");
+  revalidateCms("/admin/resumes", "/");
 }
 
 export async function toggleResumePublic(formData: FormData) {
@@ -68,8 +65,7 @@ export async function toggleResumePublic(formData: FormData) {
     .from("resumes")
     .update({ public_download: publicDownload })
     .eq("id", id);
-  revalidatePath("/admin/resumes");
-  revalidatePath("/");
+  revalidateCms("/admin/resumes", "/");
 }
 
 export async function deleteResume(formData: FormData) {
@@ -85,6 +81,5 @@ export async function deleteResume(formData: FormData) {
     entityId: id,
     summary: "Deleted resume",
   });
-  revalidatePath("/admin/resumes");
-  revalidatePath("/");
+  revalidateCms("/admin/resumes", "/");
 }

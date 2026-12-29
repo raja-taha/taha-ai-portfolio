@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import slugify from "slugify";
 import { requireAdmin } from "@/lib/admin/auth";
 
@@ -18,12 +18,11 @@ export async function createCapability(formData: FormData) {
     published: true,
   });
   if (error) throw new Error(error.message);
-  revalidatePath("/admin/capabilities");
-  revalidatePath("/");
+  revalidateCms("/admin/capabilities", "/");
 }
 
 export async function deleteCapability(formData: FormData) {
   const { supabase } = await requireAdmin();
   await supabase.from("capabilities").delete().eq("id", String(formData.get("id") || ""));
-  revalidatePath("/admin/capabilities");
+  revalidateCms("/admin/capabilities");
 }

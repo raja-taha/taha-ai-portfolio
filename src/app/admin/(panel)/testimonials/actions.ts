@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import { requireAdmin } from "@/lib/admin/auth";
 
 export async function createTestimonial(formData: FormData) {
@@ -13,11 +13,11 @@ export async function createTestimonial(formData: FormData) {
     status: String(formData.get("status") || "draft"),
   });
   if (error) throw new Error(error.message);
-  revalidatePath("/admin/testimonials");
+  revalidateCms("/admin/testimonials");
 }
 
 export async function deleteTestimonial(formData: FormData) {
   const { supabase } = await requireAdmin();
   await supabase.from("testimonials").delete().eq("id", String(formData.get("id") || ""));
-  revalidatePath("/admin/testimonials");
+  revalidateCms("/admin/testimonials");
 }

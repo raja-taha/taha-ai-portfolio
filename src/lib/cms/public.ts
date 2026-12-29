@@ -1,18 +1,31 @@
-import { createClient } from "@/lib/supabase/server";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import { createPublicClient } from "@/lib/supabase/server";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 import { projects as staticProjects } from "@/data/projects";
-import { experience as staticExperience, education as staticEducation, certifications as staticCerts } from "@/data/experience";
-import { capabilityGroups, identityPillars, principles } from "@/data/capabilities";
+import {
+  experience as staticExperience,
+  education as staticEducation,
+  certifications as staticCerts,
+} from "@/data/experience";
+import {
+  capabilityGroups,
+  identityPillars,
+  principles,
+} from "@/data/capabilities";
 import { siteConfig } from "@/data/site";
 
 export async function cmsEnabled() {
   return getSupabaseEnv().configured;
 }
 
-export async function getPublishedProjects() {
-  if (!(await cmsEnabled())) return staticProjects;
-  try {
-    const supabase = await createClient();
+function publicClient() {
+  return createPublicClient();
+}
+
+const cachedPublishedProjects = unstable_cache(
+  async () => {
+    const supabase = publicClient();
     const { data, error } = await supabase
       .from("projects")
       .select("*")
@@ -21,20 +34,28 @@ export async function getPublishedProjects() {
       .order("updated_at", { ascending: false });
     if (error || !data?.length) return staticProjects;
     return data.map(mapProject);
+  },
+  ["cms-published-projects"],
+  { revalidate: 60, tags: ["cms", "cms-projects"] },
+);
+
+export const getPublishedProjects = cache(async () => {
+  if (!(await cmsEnabled())) return staticProjects;
+  try {
+    return await cachedPublishedProjects();
   } catch {
     return staticProjects;
   }
-}
+});
 
-export async function getPublishedProjectBySlug(slug: string) {
-  if (!(await cmsEnabled())) {
-    return staticProjects.find((p) => p.slug === slug) ?? null;
-  }
-  try {
-    const supabase = await createClient();
+const cachedProjectBySlug = unstable_cache(
+  async (slug: string) => {
+    const supabase = publicClient();
     const { data, error } = await supabase
       .from("projects")
-      .select("*, project_images(*), project_features(*), project_case_study_sections(*)")
+      .select(
+        "*, project_images(*), project_features(*), project_case_study_sections(*)",
+      )
       .eq("slug", slug)
       .eq("status", "published")
       .maybeSingle();
@@ -42,15 +63,25 @@ export async function getPublishedProjectBySlug(slug: string) {
       return staticProjects.find((p) => p.slug === slug) ?? null;
     }
     return mapProject(data);
+  },
+  ["cms-project-by-slug"],
+  { revalidate: 60, tags: ["cms", "cms-projects"] },
+);
+
+export const getPublishedProjectBySlug = cache(async (slug: string) => {
+  if (!(await cmsEnabled())) {
+    return staticProjects.find((p) => p.slug === slug) ?? null;
+  }
+  try {
+    return await cachedProjectBySlug(slug);
   } catch {
     return staticProjects.find((p) => p.slug === slug) ?? null;
   }
-}
+});
 
-export async function getPublishedExperiences() {
-  if (!(await cmsEnabled())) return staticExperience;
-  try {
-    const supabase = await createClient();
+const cachedExperiences = unstable_cache(
+  async () => {
+    const supabase = publicClient();
     const { data, error } = await supabase
       .from("experiences")
       .select("*")
@@ -71,12 +102,35 @@ export async function getPublishedExperiences() {
       technologies: (item.technologies as string[]) ?? [],
       contributions: (item.contributions as string[]) ?? [],
     }));
+  },
+  ["cms-experiences"],
+  { revalidate: 60, tags: ["cms", "cms-experiences"] },
+);
+
+export const getPublishedExperiences = cache(async () => {
+  if (!(await cmsEnabled())) return staticExperience;
+  try {
+    return await cachedExperiences();
   } catch {
     return staticExperience;
   }
-}
+});
 
-export async function getProfile() {
+const cachedProfile = unstable_cache(
+  async () => {
+    const supabase = publicClient();
+    const { data } = await supabase
+      .from("profiles")
+      .select("*")
+      .limit(1)
+      .maybeSingle();
+    return data ?? null;
+  },
+  ["cms-profile"],
+  { revalidate: 60, tags: ["cms", "cms-profile"] },
+);
+
+export const getProfile = cache(async () => {
   if (!(await cmsEnabled())) {
     return {
       full_name: siteConfig.name,
@@ -93,18 +147,15 @@ export async function getProfile() {
     };
   }
   try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("profiles").select("*").limit(1).maybeSingle();
-    return data ?? null;
+    return await cachedProfile();
   } catch {
     return null;
   }
-}
+});
 
-export async function getPublicResumes() {
-  if (!(await cmsEnabled())) return siteConfig.resumes;
-  try {
-    const supabase = await createClient();
+const cachedResumes = unstable_cache(
+  async () => {
+    const supabase = publicClient();
     const { data, error } = await supabase
       .from("resumes")
       .select("*")
@@ -117,30 +168,46 @@ export async function getPublicResumes() {
       href: r.public_url as string,
       primary: Boolean(r.is_active),
     }));
+  },
+  ["cms-resumes"],
+  { revalidate: 60, tags: ["cms", "cms-resumes"] },
+);
+
+export const getPublicResumes = cache(async () => {
+  if (!(await cmsEnabled())) return siteConfig.resumes;
+  try {
+    return await cachedResumes();
   } catch {
     return siteConfig.resumes;
   }
-}
+});
 
-export async function getHomepageSections() {
-  if (!(await cmsEnabled())) return null;
-  try {
-    const supabase = await createClient();
+const cachedHomepageSections = unstable_cache(
+  async () => {
+    const supabase = publicClient();
     const { data } = await supabase
       .from("homepage_sections")
       .select("*")
       .eq("enabled", true)
       .order("display_order", { ascending: true });
     return data ?? [];
+  },
+  ["cms-homepage"],
+  { revalidate: 60, tags: ["cms", "cms-homepage"] },
+);
+
+export const getHomepageSections = cache(async () => {
+  if (!(await cmsEnabled())) return null;
+  try {
+    return await cachedHomepageSections();
   } catch {
     return null;
   }
-}
+});
 
-export async function getPublishedCapabilities() {
-  if (!(await cmsEnabled())) return identityPillars;
-  try {
-    const supabase = await createClient();
+const cachedCapabilities = unstable_cache(
+  async () => {
+    const supabase = publicClient();
     const { data, error } = await supabase
       .from("capabilities")
       .select("*")
@@ -154,15 +221,23 @@ export async function getPublishedCapabilities() {
       description: (c.short_description as string) ?? "",
       focus: (c.focus_items as string[]) ?? [],
     }));
+  },
+  ["cms-capabilities"],
+  { revalidate: 60, tags: ["cms", "cms-capabilities"] },
+);
+
+export const getPublishedCapabilities = cache(async () => {
+  if (!(await cmsEnabled())) return identityPillars;
+  try {
+    return await cachedCapabilities();
   } catch {
     return identityPillars;
   }
-}
+});
 
-export async function getSkillsGrouped() {
-  if (!(await cmsEnabled())) return capabilityGroups;
-  try {
-    const supabase = await createClient();
+const cachedSkillsGrouped = unstable_cache(
+  async () => {
+    const supabase = publicClient();
     const { data: cats } = await supabase
       .from("skill_categories")
       .select("*, skills(*)")
@@ -183,15 +258,23 @@ export async function getSkillsGrouped() {
           detail: (s.description as string) ?? "",
         })),
     }));
+  },
+  ["cms-skills"],
+  { revalidate: 60, tags: ["cms", "cms-skills"] },
+);
+
+export const getSkillsGrouped = cache(async () => {
+  if (!(await cmsEnabled())) return capabilityGroups;
+  try {
+    return await cachedSkillsGrouped();
   } catch {
     return capabilityGroups;
   }
-}
+});
 
-export async function getPrinciples() {
-  if (!(await cmsEnabled())) return principles;
-  try {
-    const supabase = await createClient();
+const cachedPrinciples = unstable_cache(
+  async () => {
+    const supabase = publicClient();
     const { data, error } = await supabase
       .from("engineering_principles")
       .select("*")
@@ -202,17 +285,23 @@ export async function getPrinciples() {
       title: p.title as string,
       description: p.description as string,
     }));
+  },
+  ["cms-principles"],
+  { revalidate: 60, tags: ["cms", "cms-principles"] },
+);
+
+export const getPrinciples = cache(async () => {
+  if (!(await cmsEnabled())) return principles;
+  try {
+    return await cachedPrinciples();
   } catch {
     return principles;
   }
-}
+});
 
-export async function getEducationData() {
-  if (!(await cmsEnabled())) {
-    return { education: staticEducation, certifications: staticCerts };
-  }
-  try {
-    const supabase = await createClient();
+const cachedEducation = unstable_cache(
+  async () => {
+    const supabase = publicClient();
     const [{ data: edu }, { data: certs }] = await Promise.all([
       supabase.from("education").select("*").order("display_order"),
       supabase.from("certifications").select("*").order("display_order"),
@@ -238,10 +327,21 @@ export async function getEducationData() {
           }))
         : staticCerts,
     };
+  },
+  ["cms-education"],
+  { revalidate: 60, tags: ["cms", "cms-education"] },
+);
+
+export const getEducationData = cache(async () => {
+  if (!(await cmsEnabled())) {
+    return { education: staticEducation, certifications: staticCerts };
+  }
+  try {
+    return await cachedEducation();
   } catch {
     return { education: staticEducation, certifications: staticCerts };
   }
-}
+});
 
 function formatDate(value: unknown) {
   if (!value || typeof value !== "string") return "";
@@ -251,16 +351,22 @@ function formatDate(value: unknown) {
 }
 
 function mapProject(row: Record<string, unknown>) {
-  const challenges = (row.challenges as Array<{ challenge?: string; solution?: string }>) ?? [];
-  const decisions = (row.decisions as Array<{ title?: string; detail?: string }>) ?? [];
+  const challenges =
+    (row.challenges as Array<{ challenge?: string; solution?: string }>) ?? [];
+  const decisions =
+    (row.decisions as Array<{ title?: string; detail?: string }>) ?? [];
   return {
     slug: row.slug as string,
     number: String(row.display_order ?? 1).padStart(2, "0"),
     title: row.title as string,
-    category: (row.category as "ai" | "automation" | "fullstack" | "infrastructure") ?? "fullstack",
-    categoryLabel: (row.project_type as string) || (row.category as string) || "Project",
+    category:
+      (row.category as "ai" | "automation" | "fullstack" | "infrastructure") ??
+      "fullstack",
+    categoryLabel:
+      (row.project_type as string) || (row.category as string) || "Project",
     summary: (row.short_description as string) ?? "",
-    overview: (row.overview as string) ?? (row.full_description as string) ?? "",
+    overview:
+      (row.overview as string) ?? (row.full_description as string) ?? "",
     problem: (row.problem_statement as string) ?? "",
     businessContext: (row.business_context as string) ?? "",
     role: (row.role as string) ?? "",

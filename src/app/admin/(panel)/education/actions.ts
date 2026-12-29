@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import { requireAdmin } from "@/lib/admin/auth";
 
 export async function createEducation(formData: FormData) {
@@ -12,12 +12,11 @@ export async function createEducation(formData: FormData) {
     location: String(formData.get("location") || "") || null,
   });
   if (error) throw new Error(error.message);
-  revalidatePath("/admin/education");
-  revalidatePath("/about");
+  revalidateCms("/admin/education", "/about");
 }
 
 export async function deleteEducation(formData: FormData) {
   const { supabase } = await requireAdmin();
   await supabase.from("education").delete().eq("id", String(formData.get("id") || ""));
-  revalidatePath("/admin/education");
+  revalidateCms("/admin/education");
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import { requireAdmin } from "@/lib/admin/auth";
 import { logActivity } from "@/lib/admin/activity";
 
@@ -44,8 +44,5 @@ export async function saveProfile(formData: FormData) {
     entityType: "profiles",
     summary: "Updated about / profile",
   });
-
-  revalidatePath("/admin/about");
-  revalidatePath("/about");
-  revalidatePath("/");
+  revalidateCms("/admin/about", "/about", "/");
 }

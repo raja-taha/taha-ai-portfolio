@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin/auth";
 import { logActivity } from "@/lib/admin/activity";
@@ -72,10 +72,7 @@ export async function saveExperience(formData: FormData) {
       summary: `Created experience “${role}”`,
     });
   }
-
-  revalidatePath("/admin/experiences");
-  revalidatePath("/experience");
-  revalidatePath("/");
+  revalidateCms("/admin/experiences", "/experience", "/");
   redirect("/admin/experiences");
 }
 
@@ -90,7 +87,6 @@ export async function deleteExperience(formData: FormData) {
     entityId: id,
     summary: "Deleted experience",
   });
-  revalidatePath("/admin/experiences");
-  revalidatePath("/experience");
+  revalidateCms("/admin/experiences", "/experience");
   redirect("/admin/experiences");
 }

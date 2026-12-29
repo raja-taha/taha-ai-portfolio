@@ -1,13 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import slugify from "slugify";
 import { requireAdmin } from "@/lib/admin/auth";
 
 function revalidateSkills() {
-  revalidatePath("/admin/skills");
-  revalidatePath("/engineering");
-  revalidatePath("/");
+  revalidateCms("/admin/skills", "/engineering", "/");
 }
 
 export async function createCategory(formData: FormData) {

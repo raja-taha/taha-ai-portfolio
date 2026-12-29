@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import { redirect } from "next/navigation";
 import slugify from "slugify";
 import { requireAdmin } from "@/lib/admin/auth";
@@ -81,11 +81,7 @@ export async function saveProject(formData: FormData) {
       entityId: id,
       summary: `Updated project “${title}”`,
     });
-    revalidatePath("/admin/projects");
-    revalidatePath(`/admin/projects/${id}`);
-    revalidatePath("/projects");
-    revalidatePath(`/projects/${slug}`);
-    revalidatePath("/");
+  revalidateCms("/admin/projects", `/admin/projects/${id}`, "/projects", `/projects/${slug}`, "/");
     redirect(`/admin/projects/${id}?saved=1`);
   }
 
@@ -102,9 +98,7 @@ export async function saveProject(formData: FormData) {
     entityId: data.id,
     summary: `Created project “${title}”`,
   });
-  revalidatePath("/admin/projects");
-  revalidatePath("/projects");
-  revalidatePath("/");
+  revalidateCms("/admin/projects", "/projects", "/");
   redirect(`/admin/projects/${data.id}?saved=1`);
 }
 
@@ -126,8 +120,6 @@ export async function deleteProject(formData: FormData) {
     entityId: id,
     summary: `Deleted project “${data?.title ?? id}”`,
   });
-  revalidatePath("/admin/projects");
-  revalidatePath("/projects");
-  revalidatePath("/");
+  revalidateCms("/admin/projects", "/projects", "/");
   redirect("/admin/projects");
 }

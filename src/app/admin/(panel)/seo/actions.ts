@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import { requireAdmin } from "@/lib/admin/auth";
 
 export async function saveSeo(formData: FormData) {
@@ -16,6 +16,5 @@ export async function saveSeo(formData: FormData) {
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);
-  revalidatePath("/admin/seo");
-  revalidatePath("/");
+  revalidateCms("/admin/seo", "/");
 }

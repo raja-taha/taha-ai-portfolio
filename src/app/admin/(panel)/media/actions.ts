@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import { requireAdmin } from "@/lib/admin/auth";
 import { deleteLocalFile } from "@/lib/uploads";
 import { logActivity } from "@/lib/admin/activity";
@@ -31,5 +31,5 @@ export async function deleteMedia(formData: FormData) {
     entityId: id,
     summary: `Deleted media ${url}`,
   });
-  revalidatePath("/admin/media");
+  revalidateCms("/admin/media");
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import { requireAdmin } from "@/lib/admin/auth";
 
 export async function saveSettings(formData: FormData) {
@@ -20,6 +20,5 @@ export async function saveSettings(formData: FormData) {
   } else {
     await supabase.from("site_settings").insert(payload);
   }
-  revalidatePath("/admin/settings");
-  revalidatePath("/");
+  revalidateCms("/admin/settings", "/");
 }

@@ -226,7 +226,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: Diagram }) {
               className={cn(
                 "focus-ring absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-md border px-3 py-2 text-left shadow-sm transition",
                 selected === n.id
-                  ? "border-accent bg-accent text-accent-fg shadow-[0_0_24px_var(--accent-glow)]"
+                  ? "border-accent bg-accent text-accent-fg shadow-sm ring-1 ring-accent/40"
                   : "border-border bg-bg-elevated text-text-muted hover:border-border-strong hover:bg-bg-soft hover:text-text",
               )}
               style={{ left: `${n.x}%`, top: `${n.y}%` }}

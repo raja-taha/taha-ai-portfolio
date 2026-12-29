@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import { requireAdmin } from "@/lib/admin/auth";
 
 export async function createCertification(formData: FormData) {
@@ -11,12 +11,11 @@ export async function createCertification(formData: FormData) {
     credential_url: String(formData.get("credential_url") || "") || null,
   });
   if (error) throw new Error(error.message);
-  revalidatePath("/admin/certifications");
-  revalidatePath("/about");
+  revalidateCms("/admin/certifications", "/about");
 }
 
 export async function deleteCertification(formData: FormData) {
   const { supabase } = await requireAdmin();
   await supabase.from("certifications").delete().eq("id", String(formData.get("id") || ""));
-  revalidatePath("/admin/certifications");
+  revalidateCms("/admin/certifications");
 }

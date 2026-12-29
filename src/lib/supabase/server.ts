@@ -29,6 +29,20 @@ export async function createClient() {
   });
 }
 
+/**
+ * Cookie-free anon client for public CMS reads.
+ * Avoids `cookies()` so public pages can stay cacheable / non-dynamic.
+ */
+export function createPublicClient() {
+  const { url, anonKey, configured } = getSupabaseEnv();
+  if (!configured || !url || !anonKey) {
+    throw new Error("Supabase public client requires URL and publishable/anon key.");
+  }
+  return createSupabaseClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
 /** Service-role client for privileged server operations only. Never expose to browser. */
 export function createServiceClient() {
   const { url, serviceRoleKey, configured } = getSupabaseEnv();

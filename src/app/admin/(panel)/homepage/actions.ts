@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import { requireAdmin } from "@/lib/admin/auth";
 import { logActivity } from "@/lib/admin/activity";
 
@@ -26,6 +26,5 @@ export async function saveHomepageSection(formData: FormData) {
     entityId: id,
     summary: "Updated homepage section",
   });
-  revalidatePath("/admin/homepage");
-  revalidatePath("/");
+  revalidateCms("/admin/homepage", "/");
 }

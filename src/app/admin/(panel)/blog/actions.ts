@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidateCms } from "@/lib/cms/revalidate";
 import slugify from "slugify";
 import { requireAdmin } from "@/lib/admin/auth";
 
@@ -17,11 +17,11 @@ export async function createBlogPost(formData: FormData) {
     published_at: status === "published" ? new Date().toISOString() : null,
   });
   if (error) throw new Error(error.message);
-  revalidatePath("/admin/blog");
+  revalidateCms("/admin/blog");
 }
 
 export async function deleteBlogPost(formData: FormData) {
   const { supabase } = await requireAdmin();
   await supabase.from("blog_posts").delete().eq("id", String(formData.get("id") || ""));
-  revalidatePath("/admin/blog");
+  revalidateCms("/admin/blog");
 }

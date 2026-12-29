@@ -59,16 +59,25 @@ export function Button(props: ButtonProps) {
     className,
   );
 
+  const rectRef = useRef<DOMRect | null>(null);
+
+  const onEnter = () => {
+    if (!magnetic || !ref.current) return;
+    rectRef.current = ref.current.getBoundingClientRect();
+  };
+
   const onMove = (e: React.MouseEvent<HTMLElement>) => {
     if (!magnetic || !ref.current) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const rect = ref.current.getBoundingClientRect();
+    const rect = rectRef.current ?? ref.current.getBoundingClientRect();
+    rectRef.current = rect;
     const x = e.clientX - rect.left - rect.width / 2;
     const y = e.clientY - rect.top - rect.height / 2;
     ref.current.style.transform = `translate(${x * 0.18}px, ${y * 0.18}px)`;
   };
 
   const onLeave = () => {
+    rectRef.current = null;
     if (!ref.current) return;
     ref.current.style.transform = "translate(0, 0)";
   };
@@ -82,6 +91,7 @@ export function Button(props: ButtonProps) {
           ref={ref as React.RefObject<HTMLAnchorElement>}
           href={href}
           className={classes}
+          onMouseEnter={onEnter}
           onMouseMove={onMove}
           onMouseLeave={onLeave}
           {...(href.endsWith(".pdf")
@@ -98,6 +108,7 @@ export function Button(props: ButtonProps) {
         ref={ref as React.RefObject<HTMLAnchorElement>}
         href={href}
         className={classes}
+        onMouseEnter={onEnter}
         onMouseMove={onMove}
         onMouseLeave={onLeave}
         {...linkRest}
@@ -111,6 +122,7 @@ export function Button(props: ButtonProps) {
     <button
       ref={ref as React.RefObject<HTMLButtonElement>}
       className={classes}
+      onMouseEnter={onEnter}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       {...(rest as ButtonHTMLAttributes<HTMLButtonElement>)}
