@@ -4,29 +4,83 @@
 --   insert into public.admin_users (id, email, full_name, role)
 --   values ('YOUR_AUTH_USER_UUID', 'rajataha062@gmail.com', 'Muhammad Taha', 'admin');
 
--- Skill categories
-insert into public.skill_categories (name, slug, description, display_order) values
-  ('AI Engineering', 'ai', 'LLM integrations, RAG, and agentic workflows', 1),
-  ('Automation', 'automation', 'Workflow orchestration and API automation', 2),
-  ('Software Engineering', 'software', 'Full-stack product engineering', 3),
-  ('Infrastructure & DevOps', 'infra', 'Deploy and operate production systems', 4)
-on conflict (slug) do nothing;
+-- Skill categories + skills (union of Core Skills from all three resumes)
+delete from public.project_skills;
+delete from public.skills;
+delete from public.skill_categories;
 
--- Skills (sample)
-insert into public.skills (name, slug, category_id, description, display_order, featured, published)
-select v.name, v.slug, c.id, v.description, v.ord, true, true
+insert into public.skill_categories (name, slug, description, display_order) values
+  ('Languages', 'languages', 'Programming languages', 1),
+  ('Generative AI', 'generative-ai', 'LLMs, RAG, and agent frameworks', 2),
+  ('AI / ML', 'ai-ml', 'Machine learning and model APIs', 3),
+  ('Automation', 'automation', 'Workflow orchestration and job runners', 4),
+  ('Integrations', 'integrations', 'Third-party APIs and connectors', 5),
+  ('Backend & Web', 'backend-web', 'APIs, frameworks, and web clients', 6),
+  ('Databases', 'databases', 'Relational, document, and vector stores', 7),
+  ('Cloud & DevOps', 'cloud-devops', 'Cloud platforms and delivery tooling', 8);
+
+insert into public.skills (name, slug, category_id, display_order, featured, published)
+select v.name, v.slug, c.id, v.ord, true, true
 from (values
-  ('LLM integrations', 'llm-integrations', 'ai', 'OpenAI, Anthropic, provider abstraction', 1),
-  ('RAG & hybrid search', 'rag-hybrid-search', 'ai', 'pgvector + full-text retrieval', 2),
-  ('n8n / Make', 'n8n-make', 'automation', 'Workflow orchestration platforms', 1),
-  ('Next.js', 'nextjs', 'software', 'App Router production apps', 1),
-  ('FastAPI', 'fastapi', 'software', 'Async Python APIs', 2),
-  ('PostgreSQL', 'postgresql', 'software', 'Relational data modeling', 3),
-  ('AWS', 'aws', 'infra', 'Hosting, S3, deployments', 1),
-  ('Docker', 'docker', 'infra', 'Containerized releases', 2)
-) as v(name, slug, cat, description, ord)
-join public.skill_categories c on c.slug = v.cat
-on conflict (slug) do nothing;
+  ('Python', 'python', 'languages', 1),
+  ('TypeScript', 'typescript', 'languages', 2),
+  ('JavaScript', 'javascript', 'languages', 3),
+  ('SQL', 'sql', 'languages', 4),
+  ('LLMs', 'llms', 'generative-ai', 1),
+  ('RAG', 'rag', 'generative-ai', 2),
+  ('Hybrid Search', 'hybrid-search', 'generative-ai', 3),
+  ('Prompt Engineering', 'prompt-engineering', 'generative-ai', 4),
+  ('Fine-tuning', 'fine-tuning', 'generative-ai', 5),
+  ('Agentic AI', 'agentic-ai', 'generative-ai', 6),
+  ('LangChain', 'langchain', 'generative-ai', 7),
+  ('LangGraph', 'langgraph', 'generative-ai', 8),
+  ('CrewAI', 'crewai', 'generative-ai', 9),
+  ('OpenAI API', 'openai-api', 'ai-ml', 1),
+  ('Anthropic API', 'anthropic-api', 'ai-ml', 2),
+  ('Scikit-learn', 'scikit-learn', 'ai-ml', 3),
+  ('TensorFlow', 'tensorflow', 'ai-ml', 4),
+  ('PyTorch', 'pytorch', 'ai-ml', 5),
+  ('Hugging Face', 'hugging-face', 'ai-ml', 6),
+  ('Transformers', 'transformers', 'ai-ml', 7),
+  ('NLP', 'nlp', 'ai-ml', 8),
+  ('Workflow Orchestration', 'workflow-orchestration', 'automation', 1),
+  ('Celery', 'celery', 'automation', 2),
+  ('Background Jobs', 'background-jobs', 'automation', 3),
+  ('n8n', 'n8n', 'automation', 4),
+  ('Zapier', 'zapier', 'automation', 5),
+  ('Make.com', 'make-com', 'automation', 6),
+  ('Webhooks', 'webhooks', 'automation', 7),
+  ('API Integrations', 'api-integrations', 'automation', 8),
+  ('REST APIs', 'rest-apis', 'integrations', 1),
+  ('LinkedIn API', 'linkedin-api', 'integrations', 2),
+  ('X API', 'x-api', 'integrations', 3),
+  ('HeyReach', 'heyreach', 'integrations', 4),
+  ('Instantly', 'instantly', 'integrations', 5),
+  ('Gmail', 'gmail', 'integrations', 6),
+  ('Outlook', 'outlook', 'integrations', 7),
+  ('Slack', 'slack', 'integrations', 8),
+  ('FastAPI', 'fastapi', 'backend-web', 1),
+  ('Django', 'django', 'backend-web', 2),
+  ('Node.js', 'nodejs', 'backend-web', 3),
+  ('Nest.js', 'nestjs', 'backend-web', 4),
+  ('React.js', 'reactjs', 'backend-web', 5),
+  ('Next.js', 'nextjs', 'backend-web', 6),
+  ('PostgreSQL', 'postgresql', 'databases', 1),
+  ('pgvector', 'pgvector', 'databases', 2),
+  ('Pinecone', 'pinecone', 'databases', 3),
+  ('Redis', 'redis', 'databases', 4),
+  ('MySQL', 'mysql', 'databases', 5),
+  ('MongoDB', 'mongodb', 'databases', 6),
+  ('Oracle', 'oracle', 'databases', 7),
+  ('Supabase', 'supabase', 'databases', 8),
+  ('Firebase', 'firebase', 'databases', 9),
+  ('AWS', 'aws', 'cloud-devops', 1),
+  ('Azure', 'azure', 'cloud-devops', 2),
+  ('Docker', 'docker', 'cloud-devops', 3),
+  ('CI/CD', 'cicd', 'cloud-devops', 4),
+  ('Git', 'git', 'cloud-devops', 5)
+) as v(name, slug, cat, ord)
+join public.skill_categories c on c.slug = v.cat;
 
 -- Homepage sections
 insert into public.homepage_sections (section_key, title, subtitle, body, content, enabled, display_order) values
