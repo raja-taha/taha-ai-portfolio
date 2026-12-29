@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { createTestimonial, deleteTestimonial } from "./actions";
 
 export default async function AdminTestimonialsPage() {
@@ -24,10 +25,11 @@ export default async function AdminTestimonialsPage() {
           <li key={row.id} className="rounded-md border border-border px-4 py-3">
             <div className="flex justify-between gap-3">
               <p className="font-medium">{row.client_name}</p>
-              <form action={deleteTestimonial}>
-                <input type="hidden" name="id" value={row.id} />
-                <button className="text-xs text-danger">Delete</button>
-              </form>
+              <ConfirmDelete
+                action={deleteTestimonial}
+                fields={{ id: row.id }}
+                itemName={row.client_name}
+              />
             </div>
             <p className="mt-1 text-sm text-text-muted">{row.quote}</p>
             <p className="mt-1 text-xs text-text-dim">{row.status}</p>

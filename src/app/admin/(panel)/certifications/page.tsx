@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { createCertification, deleteCertification } from "./actions";
 
 export default async function AdminCertificationsPage() {
@@ -21,10 +22,11 @@ export default async function AdminCertificationsPage() {
               <p className="font-medium">{row.name}</p>
               <p className="text-xs text-text-dim">{row.issuing_organization}</p>
             </div>
-            <form action={deleteCertification}>
-              <input type="hidden" name="id" value={row.id} />
-              <button className="text-xs text-danger">Delete</button>
-            </form>
+            <ConfirmDelete
+              action={deleteCertification}
+              fields={{ id: row.id }}
+              itemName={row.name}
+            />
           </li>
         ))}
       </ul>

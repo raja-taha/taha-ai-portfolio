@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { deleteProject } from "./actions";
 
 export default async function AdminProjectsPage({
@@ -107,16 +108,11 @@ export default async function AdminProjectsPage({
                       >
                         Edit
                       </Link>
-                      <form action={deleteProject}>
-                        <input type="hidden" name="id" value={p.id} />
-                        <button
-                          type="submit"
-                          className="text-xs text-danger"
-                          formAction={deleteProject}
-                        >
-                          Delete
-                        </button>
-                      </form>
+                      <ConfirmDelete
+                        action={deleteProject}
+                        fields={{ id: p.id }}
+                        itemName={p.title}
+                      />
                     </div>
                   </td>
                 </tr>

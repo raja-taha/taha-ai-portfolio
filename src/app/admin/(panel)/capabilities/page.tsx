@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { createCapability, deleteCapability } from "./actions";
 
 export default async function AdminCapabilitiesPage() {
@@ -22,10 +23,11 @@ export default async function AdminCapabilitiesPage() {
               <p className="font-medium">{item.title}</p>
               <p className="text-xs text-text-dim">{item.short_description}</p>
             </div>
-            <form action={deleteCapability}>
-              <input type="hidden" name="id" value={item.id} />
-              <button className="text-xs text-danger">Delete</button>
-            </form>
+            <ConfirmDelete
+              action={deleteCapability}
+              fields={{ id: item.id }}
+              itemName={item.title}
+            />
           </li>
         ))}
       </ul>

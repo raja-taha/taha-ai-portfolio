@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { MediaUploader } from "@/components/admin/MediaUploader";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { deleteMedia } from "./actions";
 
 export default async function AdminMediaPage() {
@@ -51,13 +52,11 @@ export default async function AdminMediaPage() {
                 >
                   Open
                 </a>
-                <form action={deleteMedia}>
-                  <input type="hidden" name="id" value={asset.id} />
-                  <input type="hidden" name="url" value={asset.public_url} />
-                  <button type="submit" className="text-xs text-danger">
-                    Delete
-                  </button>
-                </form>
+                <ConfirmDelete
+                  action={deleteMedia}
+                  fields={{ id: asset.id, url: asset.public_url }}
+                  itemName={asset.original_name}
+                />
               </div>
             </div>
           </article>

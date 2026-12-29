@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { PageHeader } from "@/components/admin/PageHeader";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { createEducation, deleteEducation } from "./actions";
 
 export default async function AdminEducationPage() {
@@ -22,10 +23,11 @@ export default async function AdminEducationPage() {
               <p className="font-medium">{row.degree}</p>
               <p className="text-xs text-text-dim">{row.institution}</p>
             </div>
-            <form action={deleteEducation}>
-              <input type="hidden" name="id" value={row.id} />
-              <button className="text-xs text-danger">Delete</button>
-            </form>
+            <ConfirmDelete
+              action={deleteEducation}
+              fields={{ id: row.id }}
+              itemName={`${row.degree} · ${row.institution}`}
+            />
           </li>
         ))}
       </ul>

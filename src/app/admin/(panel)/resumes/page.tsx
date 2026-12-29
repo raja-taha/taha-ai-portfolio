@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { MediaUploader } from "@/components/admin/MediaUploader";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { createResumeFromUpload, deleteResume, setActiveResume, toggleResumePublic } from "./actions";
 
 export default async function AdminResumesPage() {
@@ -106,13 +107,12 @@ export default async function AdminResumesPage() {
                   {resume.public_download ? "Make private" : "Make public"}
                 </button>
               </form>
-              <form action={deleteResume}>
-                <input type="hidden" name="id" value={resume.id} />
-                <input type="hidden" name="url" value={resume.public_url} />
-                <button type="submit" className="rounded border border-danger/40 px-2 py-1 text-danger">
-                  Delete
-                </button>
-              </form>
+              <ConfirmDelete
+                action={deleteResume}
+                fields={{ id: resume.id, url: resume.public_url }}
+                itemName={resume.title}
+                className="rounded border border-danger/40 px-2 py-1 text-danger"
+              />
             </div>
           </article>
         ))}

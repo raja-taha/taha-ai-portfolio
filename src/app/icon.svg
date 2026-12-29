@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="8" fill="#0B0C0E"/>
+  <path d="M0 8C0 3.58172 3.58172 0 8 0h4L0 12V8Z" fill="#B8F253"/>
+  <!-- M -->
+  <path
+    fill="#F2F0EA"
+    d="M6.5 23.5V9h2.15l3.05 8.35L14.75 9H16.9v14.5h-2.05v-9.6l-2.85 7.7h-.9l-2.85-7.7v9.6H6.5Z"
+  />
+  <!-- T -->
+  <path
+    fill="#B8F253"
+    d="M18.6 23.5V10.75h-2.7V9H26.1v1.75h-2.7V23.5h-2.1V10.75h-2.7Z"
+  />
+</svg>

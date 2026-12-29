@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { deleteExperience } from "./actions";
 
 export default async function AdminExperiencesPage() {
@@ -39,12 +40,12 @@ export default async function AdminExperiencesPage() {
               <Link href={`/admin/experiences/${item.id}`} className="text-accent">
                 Edit
               </Link>
-              <form action={deleteExperience}>
-                <input type="hidden" name="id" value={item.id} />
-                <button type="submit" className="text-danger">
-                  Delete
-                </button>
-              </form>
+              <ConfirmDelete
+                action={deleteExperience}
+                fields={{ id: item.id }}
+                itemName={`${item.role} · ${item.organization}`}
+                className="text-danger"
+              />
             </div>
           </article>
         ))}

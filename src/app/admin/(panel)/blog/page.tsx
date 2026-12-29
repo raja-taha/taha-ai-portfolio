@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin/auth";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { createBlogPost, deleteBlogPost } from "./actions";
 
 export default async function AdminBlogPage() {
@@ -31,10 +32,11 @@ export default async function AdminBlogPage() {
               <p className="font-medium">{post.title}</p>
               <div className="mt-1"><StatusBadge status={post.status} /></div>
             </div>
-            <form action={deleteBlogPost}>
-              <input type="hidden" name="id" value={post.id} />
-              <button className="text-xs text-danger">Delete</button>
-            </form>
+            <ConfirmDelete
+              action={deleteBlogPost}
+              fields={{ id: post.id }}
+              itemName={post.title}
+            />
           </li>
         ))}
       </ul>

@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/admin/auth";
 import { PageHeader } from "@/components/admin/PageHeader";
 import { StatusBadge } from "@/components/admin/StatusBadge";
+import { ConfirmDelete } from "@/components/admin/ConfirmDelete";
 import { updateInquiryStatus, deleteInquiry } from "./actions";
 
 export default async function AdminInquiriesPage() {
@@ -52,12 +53,12 @@ export default async function AdminInquiriesPage() {
                   </form>
                 ),
               )}
-              <form action={deleteInquiry}>
-                <input type="hidden" name="id" value={item.id} />
-                <button type="submit" className="rounded border border-danger/40 px-2 py-1 text-xs text-danger">
-                  Delete
-                </button>
-              </form>
+              <ConfirmDelete
+                action={deleteInquiry}
+                fields={{ id: item.id }}
+                itemName={`${item.name} · ${item.email}`}
+                className="rounded border border-danger/40 px-2 py-1 text-xs text-danger"
+              />
             </div>
           </article>
         ))}
