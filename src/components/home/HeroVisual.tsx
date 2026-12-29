@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 const nodes = [
   { id: "req", label: "Requirements", x: 18, y: 22 },
@@ -53,10 +53,10 @@ export function HeroVisual() {
 
   useEffect(() => {
     if (reduce || !visible) return;
-    const a = setInterval(() => setActive((v) => (v + 1) % edges.length), 1800);
+    const a = setInterval(() => setActive((v) => (v + 1) % edges.length), 1400);
     const s = setInterval(
       () => setSnippet((v) => (v + 1) % snippets.length),
-      2600,
+      2200,
     );
     return () => {
       clearInterval(a);
@@ -112,18 +112,21 @@ export function HeroVisual() {
               />
             );
           })}
-          {nodes.map((node) => {
+          {nodes.map((node, i) => {
             const lit =
               !reduce && visible && edges[active]?.includes(node.id);
             return (
               <g key={node.id}>
-                <circle
+                <motion.circle
                   cx={node.x}
                   cy={node.y}
                   r={lit ? 2.4 : 2}
                   fill={lit ? "var(--accent)" : "var(--bg-soft)"}
                   stroke={lit ? "var(--accent)" : "var(--border-strong)"}
                   strokeWidth={0.35}
+                  initial={reduce ? false : { opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: 0.08 * i, duration: 0.4 }}
                 />
                 <text
                   x={node.x}
@@ -140,7 +143,7 @@ export function HeroVisual() {
           })}
         </svg>
 
-        <div className="absolute bottom-4 left-4 right-4 rounded-md border border-border bg-bg/95 p-3 font-mono text-[11px] leading-relaxed text-text-muted">
+        <div className="absolute bottom-4 left-4 right-4 rounded-md border border-border bg-bg/90 p-3 font-mono text-[11px] leading-relaxed text-text-muted backdrop-blur">
           <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.14em] text-text-dim">
             <span>execution.trace</span>
             <span className="text-accent">decorative</span>

@@ -13,9 +13,13 @@ const ArchitectureLab = dynamic(
     import("@/components/home/ArchitectureLab").then((m) => m.ArchitectureLab),
   {
     loading: () => (
-      <section className="border-b border-border py-20 md:py-28">
+      <section className="border-b border-border py-20 md:py-28" aria-hidden>
         <div className="section-pad">
-          <div className="container-wide h-80 animate-pulse rounded-md bg-bg-soft/60" />
+          <div className="container-wide">
+            <div className="h-3 w-40 rounded bg-bg-soft" />
+            <div className="mt-4 h-8 w-72 max-w-full rounded bg-bg-soft" />
+            <div className="mt-10 h-[420px] rounded-md border border-border bg-bg-elevated/40" />
+          </div>
         </div>
       </section>
     ),

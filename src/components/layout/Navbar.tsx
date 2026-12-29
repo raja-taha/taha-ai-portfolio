@@ -56,8 +56,8 @@ export function Navbar() {
         className={cn(
           "sticky top-0 z-40 border-b transition-colors duration-300",
           scrolled
-            ? "border-border bg-bg/90 backdrop-blur-md"
-            : "border-transparent bg-bg/70 backdrop-blur-sm",
+            ? "border-border bg-bg/85 backdrop-blur-xl"
+            : "border-transparent bg-bg/40 backdrop-blur-md",
         )}
       >
         <div className="section-pad">
