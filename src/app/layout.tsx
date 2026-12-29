@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
-import { SiteShell } from "@/components/layout/SiteShell";
+import { ConditionalShell } from "@/components/layout/ConditionalShell";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { siteConfig } from "@/data/site";
 import "./globals.css";
@@ -75,7 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
         />
         <ThemeProvider>
-          <SiteShell>{children}</SiteShell>
+          <ConditionalShell>{children}</ConditionalShell>
         </ThemeProvider>
       </body>
     </html>

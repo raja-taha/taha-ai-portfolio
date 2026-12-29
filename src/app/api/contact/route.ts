@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { getSupabaseEnv } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
 
 type ContactPayload = {
   name?: string;
@@ -43,10 +45,29 @@ export async function POST(request: Request) {
     );
   }
 
-  // Integration point: wire to Resend, Formspree, or your backend.
-  // Set CONTACT_WEBHOOK_URL to forward submissions when available.
-  const webhook = process.env.CONTACT_WEBHOOK_URL;
+  // Persist to CMS when Supabase is configured
+  const { configured } = getSupabaseEnv();
+  if (configured) {
+    try {
+      const supabase = await createClient();
+      const { error } = await supabase.from("contact_inquiries").insert({
+        name,
+        email,
+        company: body.company?.trim() || null,
+        project_type: body.projectType?.trim() || null,
+        budget: body.budget?.trim() || null,
+        message: details,
+        status: "new",
+      });
+      if (error) {
+        console.error("[contact] supabase insert", error.message);
+      }
+    } catch (err) {
+      console.error("[contact] supabase", err);
+    }
+  }
 
+  const webhook = process.env.CONTACT_WEBHOOK_URL;
   if (webhook) {
     try {
       const res = await fetch(webhook, {
@@ -80,22 +101,12 @@ export async function POST(request: Request) {
         { status: 502 },
       );
     }
-  } else if (process.env.NODE_ENV === "development") {
-    console.info("[contact]", {
-      name,
-      email,
-      company: body.company,
-      projectType: body.projectType,
-      budget: body.budget,
-      details,
-    });
+  } else if (process.env.NODE_ENV === "development" && !configured) {
+    console.info("[contact]", { name, email, details });
   }
 
   return NextResponse.json({
     ok: true,
-    mode: webhook ? "webhook" : "accepted",
-    note: webhook
-      ? undefined
-      : "No CONTACT_WEBHOOK_URL configured — submission accepted locally. Configure the env var for production delivery.",
+    mode: configured ? "database" : webhook ? "webhook" : "accepted",
   });
 }

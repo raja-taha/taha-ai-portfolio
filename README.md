@@ -19,6 +19,18 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+## Admin CMS (`/admin`)
+
+Content management uses **Supabase** (Auth + Postgres) with **local file uploads** under `public/uploads/`.
+
+See [docs/CMS.md](docs/CMS.md) for:
+
+1. Running `supabase/migrations/001_cms_schema.sql` + `supabase/seed.sql`
+2. Creating an Auth user and `admin_users` row
+3. Required `.env.local` variables
+
+Without Supabase configured, the public site continues to use static data in `src/data/`.
+
 ## Editable content
 
 All portfolio copy lives in `src/data/`:

@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { getFeaturedProjects } from "@/data/projects";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
+import { getPublishedProjects } from "@/lib/cms/public";
 
-export function SelectedProjects() {
-  const projects = getFeaturedProjects();
+export async function SelectedProjects() {
+  const all = await getPublishedProjects();
+  const projects = all.filter((p) => p.featured).slice(0, 6);
+  const list = projects.length ? projects : all.slice(0, 3);
 
   return (
     <section className="border-b border-border py-20 md:py-28">
@@ -28,7 +30,7 @@ export function SelectedProjects() {
           </div>
 
           <RevealGroup className="mt-14 space-y-4">
-            {projects.map((project) => (
+            {list.map((project) => (
               <RevealItem key={project.slug}>
                 <Link
                   href={`/projects/${project.slug}`}

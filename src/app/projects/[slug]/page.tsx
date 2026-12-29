@@ -2,20 +2,24 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { getProject, projects } from "@/data/projects";
+import { projects as staticProjects } from "@/data/projects";
 import { Button } from "@/components/ui/Button";
+import {
+  getPublishedProjectBySlug,
+  getPublishedProjects,
+} from "@/lib/cms/public";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return staticProjects.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project = getProject(slug);
+  const project = await getPublishedProjectBySlug(slug);
   if (!project) return { title: "Project" };
   return {
     title: project.title,
@@ -25,11 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectCaseStudyPage({ params }: Props) {
   const { slug } = await params;
-  const project = getProject(slug);
+  const project = await getPublishedProjectBySlug(slug);
   if (!project) notFound();
 
-  const next =
-    projects[(projects.findIndex((p) => p.slug === slug) + 1) % projects.length];
+  const all = await getPublishedProjects();
+  const idx = all.findIndex((p) => p.slug === slug);
+  const next = all[(idx + 1) % Math.max(all.length, 1)] ?? project;
 
   return (
     <article className="border-b border-border">

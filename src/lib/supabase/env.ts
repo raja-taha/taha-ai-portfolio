@@ -1,0 +1,42 @@
+/**
+ * Supports both Supabase key naming styles:
+ * - New: SUPABASE_PUBLISHABLE_KEY / SUPABASE_SECRET_KEY
+ * - Legacy: NEXT_PUBLIC_SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY
+ *
+ * Browser code needs a NEXT_PUBLIC_ publishable/anon key.
+ */
+export function getSupabaseEnv() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
+  const anonKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_ANON_KEY;
+
+  const serviceRoleKey =
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  return {
+    url,
+    anonKey,
+    serviceRoleKey,
+    configured: Boolean(url && anonKey),
+  };
+}
+
+export function assertSupabaseConfigured() {
+  const env = getSupabaseEnv();
+  if (!env.configured) {
+    throw new Error(
+      "Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or SUPABASE_PUBLISHABLE_KEY).",
+    );
+  }
+  return env as {
+    url: string;
+    anonKey: string;
+    serviceRoleKey?: string;
+    configured: true;
+  };
+}

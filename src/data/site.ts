@@ -19,8 +19,8 @@ export const siteConfig = {
     detail: "Available for full-time roles and select engineering engagements.",
   },
   social: {
-    linkedin: "https://www.linkedin.com/in/muhammad-taha",
-    github: "https://github.com/muhammad-taha",
+    linkedin: "https://www.linkedin.com/in/raja-taha/",
+    github: "https://github.com/raja-taha/",
   },
   resumes: [
     {

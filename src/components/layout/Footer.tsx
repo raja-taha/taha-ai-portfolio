@@ -5,7 +5,7 @@ import { ResumeMenu } from "@/components/layout/ResumeMenu";
 
 export function Footer() {
   // Fixed year avoids SSR/client Date edge-case hydration mismatches.
-  const year = 2026;
+  const year = 2027;
 
   return (
     <footer className="border-t border-border bg-bg-elevated">

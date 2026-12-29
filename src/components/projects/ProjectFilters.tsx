@@ -5,20 +5,24 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import {
   projectCategories,
-  projects,
+  type Project,
   type ProjectCategory,
 } from "@/data/projects";
 import { cn } from "@/lib/utils";
 
-export function ProjectFilters() {
+export function ProjectFilters({
+  initialProjects,
+}: {
+  initialProjects: Project[];
+}) {
   const [filter, setFilter] = useState<ProjectCategory | "all">("all");
 
   const filtered = useMemo(
     () =>
       filter === "all"
-        ? projects
-        : projects.filter((p) => p.category === filter),
-    [filter],
+        ? initialProjects
+        : initialProjects.filter((p) => p.category === filter),
+    [filter, initialProjects],
   );
 
   return (
