@@ -19,10 +19,21 @@ export function Navbar() {
   const reduce = useReducedMotion();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const next = window.scrollY > 12;
+        setScrolled((prev) => (prev === next ? prev : next));
+      });
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -45,8 +56,8 @@ export function Navbar() {
         className={cn(
           "sticky top-0 z-40 border-b transition-colors duration-300",
           scrolled
-            ? "border-border bg-bg/85 backdrop-blur-xl"
-            : "border-transparent bg-bg/40 backdrop-blur-md",
+            ? "border-border bg-bg/90 backdrop-blur-md"
+            : "border-transparent bg-bg/70 backdrop-blur-sm",
         )}
       >
         <div className="section-pad">

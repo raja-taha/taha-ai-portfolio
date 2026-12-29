@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { capabilityGroups, processSteps } from "@/data/capabilities";
-import { architectureDiagrams } from "@/data/architecture";
-import { ArchitectureDiagram } from "@/components/architecture/ArchitectureDiagram";
+import { ArchitectureGallery } from "@/components/architecture/ArchitectureGallery";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Button } from "@/components/ui/Button";
 
@@ -95,9 +94,7 @@ export default function EngineeringPage() {
               title="Interactive system models"
               description="Click nodes to inspect each stage. These are explanatory diagrams — not live systems."
             />
-            {architectureDiagrams.map((diagram) => (
-              <ArchitectureDiagram key={diagram.id} diagram={diagram} />
-            ))}
+            <ArchitectureGallery />
             <div className="flex justify-center pt-4">
               <Button href="/projects">See these ideas in projects</Button>
             </div>

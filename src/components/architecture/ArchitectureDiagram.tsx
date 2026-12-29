@@ -118,19 +118,35 @@ export function ArchitectureDiagram({ diagram }: { diagram: Diagram }) {
     recompute();
     const id = requestAnimationFrame(() => recompute());
     return () => cancelAnimationFrame(id);
-  }, [recompute, selected, diagram.id]);
+  }, [recompute, diagram.id]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
-    const ro = new ResizeObserver(() => recompute());
+
+    let raf = 0;
+    let timer = 0;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          recompute();
+        });
+      }, 80);
+    };
+
+    const ro = new ResizeObserver(schedule);
     ro.observe(container);
-    window.addEventListener("resize", recompute);
-    const t = window.setTimeout(recompute, 50);
+    window.addEventListener("resize", schedule, { passive: true });
+    const boot = window.setTimeout(recompute, 50);
     return () => {
       ro.disconnect();
-      window.removeEventListener("resize", recompute);
-      window.clearTimeout(t);
+      window.removeEventListener("resize", schedule);
+      window.clearTimeout(timer);
+      window.clearTimeout(boot);
+      if (raf) cancelAnimationFrame(raf);
     };
   }, [recompute]);
 

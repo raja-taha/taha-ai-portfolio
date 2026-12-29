@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "motion/react";
 
 const nodes = [
   { id: "req", label: "Requirements", x: 18, y: 22 },
@@ -35,26 +35,42 @@ const snippets = [
 
 export function HeroVisual() {
   const reduce = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
   const [active, setActive] = useState(0);
   const [snippet, setSnippet] = useState(0);
 
   useEffect(() => {
-    if (reduce) return;
-    const a = setInterval(() => setActive((v) => (v + 1) % edges.length), 1400);
+    const el = rootRef.current;
+    if (!el || reduce) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "80px", threshold: 0.05 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [reduce]);
+
+  useEffect(() => {
+    if (reduce || !visible) return;
+    const a = setInterval(() => setActive((v) => (v + 1) % edges.length), 1800);
     const s = setInterval(
       () => setSnippet((v) => (v + 1) % snippets.length),
-      2200,
+      2600,
     );
     return () => {
       clearInterval(a);
       clearInterval(s);
     };
-  }, [reduce]);
+  }, [reduce, visible]);
 
   const get = (id: string) => nodes.find((n) => n.id === id)!;
 
   return (
-    <div className="relative overflow-hidden rounded-lg border border-border bg-bg-elevated">
+    <div
+      ref={rootRef}
+      className="relative overflow-hidden rounded-lg border border-border bg-bg-elevated"
+    >
       <div className="absolute inset-0 grid-bg grid-fade opacity-70" />
       <div className="relative border-b border-border px-4 py-3">
         <div className="flex items-center justify-between gap-3">
@@ -81,7 +97,7 @@ export function HeroVisual() {
           {edges.map(([from, to], i) => {
             const a = get(from);
             const b = get(to);
-            const isLit = active === i;
+            const isLit = !reduce && visible && active === i;
             return (
               <line
                 key={`${from}-${to}`}
@@ -89,27 +105,25 @@ export function HeroVisual() {
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                className={isLit && !reduce ? "flow-line" : undefined}
+                className={isLit ? "flow-line" : undefined}
                 stroke={isLit ? "var(--accent)" : "var(--border-strong)"}
                 strokeWidth={isLit ? 0.45 : 0.3}
                 opacity={isLit ? 1 : 0.55}
               />
             );
           })}
-          {nodes.map((node, i) => {
-            const lit = edges[active]?.includes(node.id);
+          {nodes.map((node) => {
+            const lit =
+              !reduce && visible && edges[active]?.includes(node.id);
             return (
               <g key={node.id}>
-                <motion.circle
+                <circle
                   cx={node.x}
                   cy={node.y}
                   r={lit ? 2.4 : 2}
                   fill={lit ? "var(--accent)" : "var(--bg-soft)"}
                   stroke={lit ? "var(--accent)" : "var(--border-strong)"}
                   strokeWidth={0.35}
-                  initial={reduce ? false : { opacity: 0, scale: 0.6 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.08 * i, duration: 0.4 }}
                 />
                 <text
                   x={node.x}
@@ -126,7 +140,7 @@ export function HeroVisual() {
           })}
         </svg>
 
-        <div className="absolute bottom-4 left-4 right-4 rounded-md border border-border bg-bg/90 p-3 font-mono text-[11px] leading-relaxed text-text-muted backdrop-blur">
+        <div className="absolute bottom-4 left-4 right-4 rounded-md border border-border bg-bg/95 p-3 font-mono text-[11px] leading-relaxed text-text-muted">
           <div className="mb-1 flex items-center justify-between text-[10px] uppercase tracking-[0.14em] text-text-dim">
             <span>execution.trace</span>
             <span className="text-accent">decorative</span>
