@@ -1,9 +1,17 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown, Download, FileText } from "lucide-react";
 import { siteConfig } from "@/data/site";
 import { cn } from "@/lib/utils";
+
+type MenuPos = {
+  top: number;
+  left: number;
+  width: number;
+  openUp: boolean;
+};
 
 export function ResumeMenu({
   variant = "nav",
@@ -11,17 +19,21 @@ export function ResumeMenu({
   variant?: "nav" | "cta";
 }) {
   const [open, setOpen] = useState(false);
-  const [placement, setPlacement] = useState<"top" | "bottom">("bottom");
+  const [mounted, setMounted] = useState(false);
+  const [pos, setPos] = useState<MenuPos | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const primary =
     siteConfig.resumes.find((r) => r.primary) ?? siteConfig.resumes[0];
 
+  useEffect(() => setMounted(true), []);
+
   useEffect(() => {
+    if (!open) return;
     const onClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
+      const t = e.target as Node;
+      if (ref.current?.contains(t) || menuRef.current?.contains(t)) return;
+      setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -32,30 +44,101 @@ export function ResumeMenu({
       document.removeEventListener("mousedown", onClick);
       document.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [open]);
 
   useLayoutEffect(() => {
     if (!open || !ref.current) return;
 
-    const updatePlacement = () => {
+    const update = () => {
       const trigger = ref.current?.getBoundingClientRect();
       if (!trigger) return;
+
+      const gap = 8;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const pad = 12;
+      const preferredWidth = Math.min(288, vw - pad * 2);
       const menuHeight = menuRef.current?.offsetHeight ?? 260;
-      const spaceBelow = window.innerHeight - trigger.bottom;
-      const spaceAbove = trigger.top;
-      const preferTop =
-        spaceBelow < menuHeight + 16 && spaceAbove > spaceBelow;
-      setPlacement(preferTop ? "top" : "bottom");
+
+      const spaceBelow = vh - trigger.bottom - gap;
+      const spaceAbove = trigger.top - gap;
+      const openUp =
+        spaceBelow < menuHeight && spaceAbove > spaceBelow;
+
+      let left = trigger.right - preferredWidth;
+      left = Math.max(pad, Math.min(left, vw - preferredWidth - pad));
+
+      const top = openUp
+        ? Math.max(pad, trigger.top - gap - menuHeight)
+        : Math.min(trigger.bottom + gap, vh - pad - 40);
+
+      setPos({
+        top,
+        left,
+        width: preferredWidth,
+        openUp,
+      });
     };
 
-    updatePlacement();
-    window.addEventListener("resize", updatePlacement);
-    window.addEventListener("scroll", updatePlacement, true);
+    // Seed a position so the portal mounts, then refine after measure
+    update();
+    const raf = requestAnimationFrame(update);
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
     return () => {
-      window.removeEventListener("resize", updatePlacement);
-      window.removeEventListener("scroll", updatePlacement, true);
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update, true);
     };
   }, [open]);
+
+  useEffect(() => {
+    if (!open) setPos(null);
+  }, [open]);
+
+  const menu =
+    open && mounted
+      ? createPortal(
+          <div
+            ref={menuRef}
+            role="menu"
+            style={{
+              position: "fixed",
+              top: pos?.top ?? -9999,
+              left: pos?.left ?? 12,
+              width: pos?.width ?? Math.min(288, window.innerWidth - 24),
+              zIndex: 80,
+              visibility: pos ? "visible" : "hidden",
+            }}
+            className="overflow-hidden rounded-md border border-border bg-bg-elevated shadow-[var(--shadow-menu)]"
+          >
+            <p className="border-b border-border px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-text-dim">
+              Download resume version
+            </p>
+            {siteConfig.resumes.map((resume) => (
+              <a
+                key={resume.id}
+                role="menuitem"
+                href={resume.href}
+                download
+                onClick={() => setOpen(false)}
+                className="flex items-start gap-3 px-3 py-3 text-sm text-text-muted transition hover:bg-bg-soft hover:text-text"
+              >
+                <FileText className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+                <span className="min-w-0">
+                  <span className="block font-medium leading-snug text-text">
+                    {resume.label}
+                  </span>
+                  <span className="mt-0.5 block text-xs text-text-dim">
+                    PDF · {resume.primary ? "Primary" : "Alternate positioning"}
+                  </span>
+                </span>
+              </a>
+            ))}
+          </div>,
+          document.body,
+        )
+      : null;
 
   return (
     <div className="relative" ref={ref}>
@@ -90,41 +173,7 @@ export function ResumeMenu({
           />
         </button>
       </div>
-
-      {open ? (
-        <div
-          ref={menuRef}
-          role="menu"
-          className={cn(
-            "absolute right-0 z-50 w-72 overflow-hidden rounded-md border border-border bg-bg-elevated shadow-2xl shadow-black/20 dark:shadow-black/40",
-            placement === "top" ? "bottom-full mb-2" : "top-full mt-2",
-          )}
-        >
-          <p className="border-b border-border px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-text-dim">
-            Download resume version
-          </p>
-          {siteConfig.resumes.map((resume) => (
-            <a
-              key={resume.id}
-              role="menuitem"
-              href={resume.href}
-              download
-              onClick={() => setOpen(false)}
-              className="flex items-start gap-3 px-3 py-3 text-sm text-text-muted transition hover:bg-bg-soft hover:text-text"
-            >
-              <FileText className="mt-0.5 size-4 text-accent" aria-hidden />
-              <span>
-                <span className="block font-medium text-text">
-                  {resume.label}
-                </span>
-                <span className="mt-0.5 block text-xs text-text-dim">
-                  PDF · {resume.primary ? "Primary" : "Alternate positioning"}
-                </span>
-              </span>
-            </a>
-          ))}
-        </div>
-      ) : null}
+      {menu}
     </div>
   );
 }

@@ -71,6 +71,11 @@ html.dark {
 html {
   scroll-behavior: smooth;
   color-scheme: light;
+  overflow-x: clip;
+}
+
+body {
+  overflow-x: clip;
 }
 
 html.dark {
@@ -180,6 +185,9 @@ html.dark .noise::before {
   background-position: 0 100%;
   background-repeat: no-repeat;
   background-size: 100% 2px;
+  padding-bottom: 0.12em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .focus-ring:focus-visible {

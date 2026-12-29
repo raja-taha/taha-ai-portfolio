@@ -55,8 +55,21 @@ function curvePath(start: Point, end: Point): string {
   return `M ${start.x} ${start.y} C ${midX} ${start.y}, ${midX} ${end.y}, ${end.x} ${end.y}`;
 }
 
+function useIsDesktop(minWidth = 768) {
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(`(min-width: ${minWidth}px)`);
+    const apply = () => setDesktop(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [minWidth]);
+  return desktop;
+}
+
 export function ArchitectureDiagram({ diagram }: { diagram: Diagram }) {
   const [selected, setSelected] = useState(diagram.nodes[0]?.id ?? "");
+  const desktop = useIsDesktop();
   const containerRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
   const [edges, setEdges] = useState<EdgeGeom[]>([]);
@@ -115,12 +128,14 @@ export function ArchitectureDiagram({ diagram }: { diagram: Diagram }) {
   }, [diagram.edges, diagram.nodes]);
 
   useLayoutEffect(() => {
+    if (!desktop) return;
     recompute();
     const id = requestAnimationFrame(() => recompute());
     return () => cancelAnimationFrame(id);
-  }, [recompute, diagram.id]);
+  }, [recompute, diagram.id, desktop]);
 
   useEffect(() => {
+    if (!desktop) return;
     const container = containerRef.current;
     if (!container) return;
 
@@ -148,11 +163,11 @@ export function ArchitectureDiagram({ diagram }: { diagram: Diagram }) {
       window.clearTimeout(boot);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [recompute]);
+  }, [recompute, desktop]);
 
   return (
     <div className="overflow-hidden rounded-md border border-border bg-bg-elevated/40">
-      <div className="border-b border-border px-5 py-4">
+      <div className="border-b border-border px-4 py-4 sm:px-5">
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
           Interactive diagram
         </p>
@@ -161,13 +176,70 @@ export function ArchitectureDiagram({ diagram }: { diagram: Diagram }) {
       </div>
 
       <div className="grid lg:grid-cols-12">
+        {/* Mobile: vertical step list — avoids overlapping absolute nodes */}
+        <div className="border-b border-border p-4 md:hidden">
+          <ol className="space-y-2">
+            {diagram.nodes.map((n, index) => {
+              const active = selected === n.id;
+              return (
+                <li key={n.id} className="relative">
+                  {index < diagram.nodes.length - 1 ? (
+                    <span
+                      aria-hidden
+                      className="absolute left-[15px] top-10 h-[calc(100%-8px)] w-px bg-border"
+                    />
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => setSelected(n.id)}
+                    aria-pressed={active}
+                    className={cn(
+                      "focus-ring relative z-10 flex w-full items-start gap-3 rounded-md border px-3 py-3 text-left transition",
+                      active
+                        ? "border-accent bg-accent text-accent-fg"
+                        : "border-border bg-bg-elevated text-text hover:border-border-strong",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full font-mono text-[10px]",
+                        active
+                          ? "bg-accent-fg/15 text-accent-fg"
+                          : "bg-bg-soft text-text-dim",
+                      )}
+                    >
+                      {index + 1}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-medium leading-snug">
+                        {n.label}
+                      </span>
+                      {active ? (
+                        <span
+                          className={cn(
+                            "mt-1 block text-xs leading-relaxed",
+                            active ? "text-accent-fg/80" : "text-text-muted",
+                          )}
+                        >
+                          {n.explanation}
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        {/* Desktop / tablet canvas */}
         <div
           ref={containerRef}
-          className="relative min-h-[320px] border-b border-border sm:min-h-[360px] lg:col-span-8 lg:min-h-[420px] lg:border-b-0 lg:border-r"
+          className="relative hidden min-h-[360px] border-b border-border md:block lg:col-span-8 lg:min-h-[420px] lg:border-b-0 lg:border-r"
         >
           <div className="absolute inset-0 grid-bg opacity-40" />
 
-          {size.w > 0 ? (
+          {desktop && size.w > 0 ? (
             <svg
               width={size.w}
               height={size.h}
@@ -199,8 +271,7 @@ export function ArchitectureDiagram({ diagram }: { diagram: Diagram }) {
                 </marker>
               </defs>
               {edges.map((edge) => {
-                const lit =
-                  selected === edge.from || selected === edge.to;
+                const lit = selected === edge.from || selected === edge.to;
                 return (
                   <path
                     key={edge.key}
@@ -224,22 +295,25 @@ export function ArchitectureDiagram({ diagram }: { diagram: Diagram }) {
               type="button"
               onClick={() => setSelected(n.id)}
               className={cn(
-                "focus-ring absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-md border px-3 py-2 text-left shadow-sm transition",
+                "focus-ring absolute z-10 max-w-[9.5rem] -translate-x-1/2 -translate-y-1/2 rounded-md border px-2.5 py-2 text-left shadow-sm transition lg:max-w-none lg:px-3",
                 selected === n.id
                   ? "border-accent bg-accent text-accent-fg shadow-sm ring-1 ring-accent/40"
                   : "border-border bg-bg-elevated text-text-muted hover:border-border-strong hover:bg-bg-soft hover:text-text",
               )}
-              style={{ left: `${n.x}%`, top: `${n.y}%` }}
+              style={{
+                left: `${Math.min(92, Math.max(8, n.x))}%`,
+                top: `${Math.min(90, Math.max(10, n.y))}%`,
+              }}
               aria-pressed={selected === n.id}
             >
-              <span className="block whitespace-nowrap font-mono text-[10px] font-medium tracking-wide sm:text-[11px]">
+              <span className="block text-center font-mono text-[10px] font-medium leading-tight tracking-wide lg:text-[11px]">
                 {n.label}
               </span>
             </button>
           ))}
         </div>
 
-        <div className="flex flex-col justify-between p-5 lg:col-span-4 lg:p-6">
+        <div className="hidden flex-col justify-between p-5 md:flex lg:col-span-4 lg:p-6">
           <div>
             <p className="mono-label">Selected node</p>
             <h4 className="mt-3 text-xl font-semibold text-text">{node.label}</h4>

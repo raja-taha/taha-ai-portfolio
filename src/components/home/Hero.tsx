@@ -35,7 +35,7 @@ export function Hero() {
 
             <motion.h1
               variants={fadeUp}
-              className="max-w-xl text-4xl font-semibold tracking-tight text-text sm:text-5xl lg:text-[3.35rem] lg:leading-[1.08]"
+              className="max-w-xl text-[2rem] font-semibold leading-[1.18] tracking-tight text-text sm:text-5xl sm:leading-[1.12] lg:text-[3.35rem] lg:leading-[1.1]"
             >
               I build intelligent systems that turn complex problems into{" "}
               <span className="accent-underline">working products</span>.
@@ -50,15 +50,17 @@ export function Hero() {
 
             <motion.div
               variants={fadeUp}
-              className="mt-8 flex flex-wrap items-center gap-3"
+              className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center"
             >
-              <Button href="/projects" size="lg" magnetic>
-                Explore My Work
-                <ArrowDownRight className="size-4" />
-              </Button>
-              <Button href="/contact" variant="outline" size="lg" magnetic>
-                Let&apos;s Talk
-              </Button>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button href="/projects" size="lg" magnetic>
+                  Explore My Work
+                  <ArrowDownRight className="size-4" />
+                </Button>
+                <Button href="/contact" variant="outline" size="lg" magnetic>
+                  Let&apos;s Talk
+                </Button>
+              </div>
               <ResumeMenu variant="cta" />
             </motion.div>
 

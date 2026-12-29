@@ -29,7 +29,7 @@ export function ArchitectureLab() {
             <div
               role="tablist"
               aria-label="Architecture diagrams"
-              className="mb-6 flex flex-wrap gap-2"
+              className="-mx-1 mb-6 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]"
             >
               {architectureDiagrams.map((item, index) => (
                 <button
@@ -39,7 +39,7 @@ export function ArchitectureLab() {
                   aria-selected={active === item.id}
                   onClick={() => setActive(item.id)}
                   className={cn(
-                    "focus-ring rounded-md border px-4 py-2.5 text-sm transition",
+                    "focus-ring shrink-0 rounded-md border px-3.5 py-2.5 text-left text-sm transition sm:px-4",
                     active === item.id
                       ? "border-accent/40 bg-accent-dim text-text"
                       : "border-border text-text-muted hover:border-border-strong hover:text-text",

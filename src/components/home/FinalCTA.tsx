@@ -8,7 +8,7 @@ export function FinalCTA() {
   return (
     <section className="relative overflow-hidden border-b border-border py-24 md:py-32">
       <div className="pointer-events-none absolute inset-0 grid-bg opacity-50" />
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-[36rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/[0.07] blur-3xl" />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-[min(36rem,100vw)] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/[0.07] blur-3xl" />
 
       <div className="section-pad relative">
         <div className="container-narrow text-center">
