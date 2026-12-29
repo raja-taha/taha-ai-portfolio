@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown, Download, FileText } from "lucide-react";
 import { siteConfig } from "@/data/site";
 import { cn } from "@/lib/utils";
@@ -11,8 +11,11 @@ export function ResumeMenu({
   variant?: "nav" | "cta";
 }) {
   const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState<"top" | "bottom">("bottom");
   const ref = useRef<HTMLDivElement>(null);
-  const primary = siteConfig.resumes.find((r) => r.primary) ?? siteConfig.resumes[0];
+  const menuRef = useRef<HTMLDivElement>(null);
+  const primary =
+    siteConfig.resumes.find((r) => r.primary) ?? siteConfig.resumes[0];
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -30,6 +33,29 @@ export function ResumeMenu({
       document.removeEventListener("keydown", onKey);
     };
   }, []);
+
+  useLayoutEffect(() => {
+    if (!open || !ref.current) return;
+
+    const updatePlacement = () => {
+      const trigger = ref.current?.getBoundingClientRect();
+      if (!trigger) return;
+      const menuHeight = menuRef.current?.offsetHeight ?? 260;
+      const spaceBelow = window.innerHeight - trigger.bottom;
+      const spaceAbove = trigger.top;
+      const preferTop =
+        spaceBelow < menuHeight + 16 && spaceAbove > spaceBelow;
+      setPlacement(preferTop ? "top" : "bottom");
+    };
+
+    updatePlacement();
+    window.addEventListener("resize", updatePlacement);
+    window.addEventListener("scroll", updatePlacement, true);
+    return () => {
+      window.removeEventListener("resize", updatePlacement);
+      window.removeEventListener("scroll", updatePlacement, true);
+    };
+  }, [open]);
 
   return (
     <div className="relative" ref={ref}>
@@ -67,8 +93,12 @@ export function ResumeMenu({
 
       {open ? (
         <div
+          ref={menuRef}
           role="menu"
-          className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-md border border-border bg-bg-elevated shadow-2xl shadow-black/40"
+          className={cn(
+            "absolute right-0 z-50 w-72 overflow-hidden rounded-md border border-border bg-bg-elevated shadow-2xl shadow-black/20 dark:shadow-black/40",
+            placement === "top" ? "bottom-full mb-2" : "top-full mt-2",
+          )}
         >
           <p className="border-b border-border px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-text-dim">
             Download resume version

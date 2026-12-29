@@ -39,7 +39,7 @@ export function Process() {
                           className={cn(
                             "relative z-10 mb-4 flex size-10 items-center justify-center rounded-full border font-mono text-xs transition",
                             active === index
-                              ? "border-accent bg-accent text-[#0b0c0e]"
+                              ? "border-accent bg-accent text-accent-fg"
                               : "border-border bg-bg text-text-muted group-hover:border-border-strong",
                           )}
                         >

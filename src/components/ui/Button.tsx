@@ -26,7 +26,7 @@ type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const variants = {
   primary:
-    "bg-accent text-[#0b0c0e] hover:brightness-110 border border-transparent",
+    "bg-accent text-accent-fg hover:brightness-110 border border-transparent",
   secondary:
     "bg-bg-soft text-text border border-border hover:border-border-strong hover:bg-bg-elevated",
   ghost: "bg-transparent text-text-muted hover:text-text hover:bg-bg-soft",

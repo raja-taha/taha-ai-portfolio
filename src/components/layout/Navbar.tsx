@@ -8,6 +8,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { siteConfig } from "@/data/site";
 import { AvailabilityBadge } from "@/components/shared/AvailabilityBadge";
 import { ResumeMenu } from "@/components/layout/ResumeMenu";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
@@ -95,6 +96,7 @@ export function Navbar() {
 
             <div className="hidden items-center gap-2 md:flex">
               <AvailabilityBadge compact className="hidden xl:inline-flex" />
+              <ThemeToggle />
               <ResumeMenu />
               <Button href="/contact" size="sm" magnetic>
                 Let&apos;s Talk
@@ -174,7 +176,10 @@ export function Navbar() {
                 ))}
               </nav>
               <div className="space-y-3 border-t border-border p-4">
-                <AvailabilityBadge />
+                <div className="flex items-center justify-between gap-3">
+                  <AvailabilityBadge />
+                  <ThemeToggle />
+                </div>
                 <div className="flex flex-col gap-2">
                   <ResumeMenu variant="cta" />
                   <Button href="/contact" className="w-full">

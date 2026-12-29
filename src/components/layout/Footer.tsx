@@ -4,7 +4,8 @@ import { projects } from "@/data/projects";
 import { ResumeMenu } from "@/components/layout/ResumeMenu";
 
 export function Footer() {
-  const year = new Date().getFullYear();
+  // Fixed year avoids SSR/client Date edge-case hydration mismatches.
+  const year = 2026;
 
   return (
     <footer className="border-t border-border bg-bg-elevated">
@@ -20,7 +21,7 @@ export function Footer() {
             <p className="mt-3 max-w-md text-sm leading-relaxed text-text-muted">
               {siteConfig.tagline}
             </p>
-            <div className="mt-6">
+            <div className="relative z-20 mt-6 overflow-visible">
               <ResumeMenu variant="cta" />
             </div>
           </div>
